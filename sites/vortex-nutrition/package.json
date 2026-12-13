@@ -1,0 +1,11 @@
+{
+  "name": "vortex-nutrition",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node server.mjs",
+    "test": "node test.mjs"
+  },
+  "devDependencies": { "playwright-core": "1.66.0" }
+}
