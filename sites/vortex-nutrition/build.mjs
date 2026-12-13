@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync, existsSync, readFileSync, unlinkSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { storeConfig as s, categories, products } from './loja.mjs'
 import { icon } from './icons.mjs'
 
@@ -123,6 +124,10 @@ function contacts(){
 
 const paths = []
 const dir = 'dist'
+// A URL do CSS muda a cada alteração, inclusive para quem já abriu a prévia.
+const styleVersion = createHash('sha256')
+  .update(readFileSync('dist/style.css', 'utf8').replaceAll('\r\n', '\n'))
+  .digest('hex').slice(0, 12)
 const manifest='.openai/pages.json'
 mkdirSync('.openai',{recursive:true})
 if(existsSync(manifest)){
@@ -145,7 +150,7 @@ ${s.demo||missing?'<meta name="robots" content="noindex">':''}
 ${missing?'':`<link rel="canonical" href="${canonical}"><script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`}
 <link rel="icon" href="${s.logo}"><link rel="preload" href="/assets/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <style>:root{${Object.entries(s.theme).map(([k,v])=>'--'+k+':'+v).join(';')}}</style>
-<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<link rel="stylesheet" href="/style.css?v=${styleVersion}"><script defer src="/app.js"></script></head>
 <body>${header(path)}<main class="wrap" id="conteudo" tabindex="-1">${html}</main>${footer}</body></html>`)
 }
 if(new Set(published.map(p=>p.slug)).size!==published.length||published.some(p=>!category(p)||!/^([a-z0-9]+-)*[a-z0-9]+$/.test(p.slug))) throw Error('Verifique slugs e categorias')
